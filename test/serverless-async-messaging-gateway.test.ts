@@ -164,3 +164,50 @@ test("without destroy-all, the tables are kept", () => {
     DeletionPolicy: "Retain",
   });
 });
+
+// The committed template snapshot, relative to the project root.
+const SNAPSHOT_FILE = path.join(ROOT_DIR, "test", "__snapshots__", "stack.template.json");
+
+// The placeholder that replaces values that change with every source edit.
+const ASSET_PLACEHOLDER = "<asset>";
+
+/**
+ * Replaces the values that change with every source edit by a placeholder:
+ * every Lambda function's Code.S3Key and every aws:asset:* metadata value.
+ *
+ * @param template the synthesized template as JSON.
+ * @returns a masked deep copy of the template.
+ */
+function maskAssets(template: Record<string, unknown>): Record<string, unknown> {
+  const masked = structuredClone(template);
+  const resources = (masked.Resources ?? {}) as Record<string, Record<string, any>>;
+  for (const resource of Object.values(resources)) {
+    if (resource.Type === "AWS::Lambda::Function" && resource.Properties?.Code?.S3Key !== undefined) {
+      resource.Properties.Code.S3Key = ASSET_PLACEHOLDER;
+    }
+    const metadata = (resource.Metadata ?? {}) as Record<string, unknown>;
+    for (const key of Object.keys(metadata)) {
+      if (key.startsWith("aws:asset:")) {
+        metadata[key] = ASSET_PLACEHOLDER;
+      }
+    }
+  }
+  return masked;
+}
+
+test("the masked template matches the committed snapshot", () => {
+  const masked = maskAssets(synthTemplate().toJSON());
+
+  if (process.env.UPDATE_SNAPSHOT === "1") {
+    fs.mkdirSync(path.dirname(SNAPSHOT_FILE), { recursive: true });
+    fs.writeFileSync(SNAPSHOT_FILE, `${JSON.stringify(masked, null, 2)}\n`);
+    return;
+  }
+
+  const snapshot = JSON.parse(fs.readFileSync(SNAPSHOT_FILE, "utf8")) as unknown;
+  assert.deepStrictEqual(
+    masked,
+    snapshot,
+    "The template changed. If the change is intended, run: UPDATE_SNAPSHOT=1 node --test test/serverless-async-messaging-gateway.test.js",
+  );
+});
