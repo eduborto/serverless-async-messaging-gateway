@@ -165,6 +165,15 @@ test("without destroy-all, the tables are kept", () => {
   });
 });
 
+test("the Connections stream retries a failing record at most 2 times", () => {
+  const template = synthTemplate();
+
+  template.resourceCountIs("AWS::Lambda::EventSourceMapping", 1);
+  template.hasResourceProperties("AWS::Lambda::EventSourceMapping", {
+    MaximumRetryAttempts: 2,
+  });
+});
+
 // The committed template snapshot, relative to the project root.
 const SNAPSHOT_FILE = path.join(ROOT_DIR, "test", "__snapshots__", "stack.template.json");
 

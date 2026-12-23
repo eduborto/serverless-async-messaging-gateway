@@ -505,9 +505,13 @@ export class Gateway extends Construct {
       );
     }
 
+    // A record that keeps failing is retried 2 times and then dropped, and the
+    // rest of the batch after it is dropped too. Their messages stay in the
+    // Messages table and are sent on the user's next connection.
     lambdaFn.addEventSource(
       new eventsources.DynamoEventSource(connectionsTable, {
         reportBatchItemFailures: true,
+        retryAttempts: 2,
         startingPosition: lambda.StartingPosition.LATEST,
         filters: [
           lambda.FilterCriteria.filter({

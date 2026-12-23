@@ -1600,6 +1600,7 @@
         "FunctionResponseTypes": [
           "ReportBatchItemFailures"
         ],
+        "MaximumRetryAttempts": 2,
         "StartingPosition": "LATEST"
       }
     },
