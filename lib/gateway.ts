@@ -450,17 +450,6 @@ export class Gateway extends Construct {
       assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
     });
 
-    role.addToPolicy(
-      new iam.PolicyStatement({
-        actions: [
-          "logs:CreateLogGroup",
-          "logs:CreateLogStream",
-          "logs:PutLogEvents",
-        ],
-        resources: ["*"],
-      }),
-    );
-
     const sendUnsentMessagesLogGroup = new logs.LogGroup(
       this,
       "SendUnsentMessagesLogGroup",
@@ -469,6 +458,8 @@ export class Gateway extends Construct {
         removalPolicy: utils.getRemovalPolicy(this.node),
       },
     );
+
+    sendUnsentMessagesLogGroup.grantWrite(role);
 
     const lambdaFn = new nodejs.NodejsFunction(this, "SendUnsentMessages", {
       architecture: lambda.Architecture.ARM_64,
@@ -524,12 +515,6 @@ export class Gateway extends Construct {
         ],
       }),
     );
-
-    utils.acknowledgeNag(role, {
-      id: "AwsSolutions-IAM5[Resource::*]",
-      reason:
-        "The Lambda function log group name is not known before deployment, so wildcard is used.",
-    });
   }
 
   /**

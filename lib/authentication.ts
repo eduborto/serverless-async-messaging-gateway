@@ -185,27 +185,12 @@ export class Authentication extends Construct {
       assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
     });
 
-    role.addToPolicy(
-      new iam.PolicyStatement({
-        actions: [
-          "logs:CreateLogGroup",
-          "logs:CreateLogStream",
-          "logs:PutLogEvents",
-        ],
-        resources: ["*"],
-      }),
-    );
-
-    utils.acknowledgeNag(role, {
-      id: "AwsSolutions-IAM5[Resource::*]",
-      reason:
-        "The Lambda function name is not known before deployment, so wildcard is used.",
-    });
-
     const generatorLogGroup = new logs.LogGroup(this, "GeneratorLogGroup", {
       retention: logs.RetentionDays.ONE_DAY,
       removalPolicy: utils.getRemovalPolicy(this.node),
     });
+
+    generatorLogGroup.grantWrite(role);
 
     const lambdaFn = new nodejs.NodejsFunction(this, "Generator", {
       architecture: lambda.Architecture.ARM_64,
@@ -312,27 +297,12 @@ export class Authentication extends Construct {
       assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
     });
 
-    role.addToPolicy(
-      new iam.PolicyStatement({
-        actions: [
-          "logs:CreateLogGroup",
-          "logs:CreateLogStream",
-          "logs:PutLogEvents",
-        ],
-        resources: ["*"],
-      }),
-    );
-
-    utils.acknowledgeNag(role, {
-      id: "AwsSolutions-IAM5[Resource::*]",
-      reason:
-        "The Lambda function name is not known before deployment, so wildcard is used.",
-    });
-
     const authorizerLogGroup = new logs.LogGroup(this, "AuthorizerLogGroup", {
       retention: logs.RetentionDays.ONE_DAY,
       removalPolicy: utils.getRemovalPolicy(this.node),
     });
+
+    authorizerLogGroup.grantWrite(role);
 
     const lambdaFn = new nodejs.NodejsFunction(this, "Authorizer", {
       architecture: lambda.Architecture.ARM_64,

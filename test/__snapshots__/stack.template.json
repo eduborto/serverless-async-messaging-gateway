@@ -167,12 +167,16 @@
           "Statement": [
             {
               "Action": [
-                "logs:CreateLogGroup",
                 "logs:CreateLogStream",
                 "logs:PutLogEvents"
               ],
               "Effect": "Allow",
-              "Resource": "*"
+              "Resource": {
+                "Fn::GetAtt": [
+                  "AuthenticationGeneratorLogGroupD8FD4733",
+                  "Arn"
+                ]
+              }
             },
             {
               "Action": [
@@ -562,12 +566,16 @@
           "Statement": [
             {
               "Action": [
-                "logs:CreateLogGroup",
                 "logs:CreateLogStream",
                 "logs:PutLogEvents"
               ],
               "Effect": "Allow",
-              "Resource": "*"
+              "Resource": {
+                "Fn::GetAtt": [
+                  "AuthenticationAuthorizerLogGroupB3FECA18",
+                  "Arn"
+                ]
+              }
             },
             {
               "Action": "kms:Decrypt",
@@ -1453,12 +1461,16 @@
           "Statement": [
             {
               "Action": [
-                "logs:CreateLogGroup",
                 "logs:CreateLogStream",
                 "logs:PutLogEvents"
               ],
               "Effect": "Allow",
-              "Resource": "*"
+              "Resource": {
+                "Fn::GetAtt": [
+                  "GatewaySendUnsentMessagesLogGroup3BD233A3",
+                  "Arn"
+                ]
+              }
             },
             {
               "Action": [
@@ -1921,12 +1933,16 @@
           "Statement": [
             {
               "Action": [
-                "logs:CreateLogGroup",
                 "logs:CreateLogStream",
                 "logs:PutLogEvents"
               ],
               "Effect": "Allow",
-              "Resource": "*"
+              "Resource": {
+                "Fn::GetAtt": [
+                  "SampleAppsampleLogGroup6EC490C4",
+                  "Arn"
+                ]
+              }
             },
             {
               "Action": "execute-api:Invoke",

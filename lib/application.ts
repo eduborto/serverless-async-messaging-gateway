@@ -58,27 +58,12 @@ export class Application extends Construct {
       assumedBy: new iam.ServicePrincipal("lambda.amazonaws.com"),
     });
 
-    role.addToPolicy(
-      new iam.PolicyStatement({
-        actions: [
-          "logs:CreateLogGroup",
-          "logs:CreateLogStream",
-          "logs:PutLogEvents",
-        ],
-        resources: ["*"],
-      }),
-    );
-
-    utils.acknowledgeNag(role, {
-      id: "AwsSolutions-IAM5[Resource::*]",
-      reason:
-        "The Lambda function name is not known before deployment, so wildcard is used.",
-    });
-
     const sampleLogGroup = new logs.LogGroup(this, "sampleLogGroup", {
       retention: logs.RetentionDays.ONE_DAY,
       removalPolicy: utils.getRemovalPolicy(this.node),
     });
+
+    sampleLogGroup.grantWrite(role);
 
     const sampleHandler = new nodejs.NodejsFunction(this, "sample", {
       runtime: lambda.Runtime.NODEJS_26_X,
