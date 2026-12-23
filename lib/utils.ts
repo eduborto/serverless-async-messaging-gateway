@@ -30,14 +30,34 @@ export function getRemovalPolicy(node: Node): cdk.RemovalPolicy | undefined {
     : undefined;
 }
 
+// The maximum message size when the context 'max-message-size' is not set
+const DEFAULT_MAX_MESSAGE_SIZE = 1024;
+
 /**
  * Gets the maximum message size as set by the context 'max-message-size'.
  *
+ * The value is a positive integer, or a string of digits with a positive
+ * value, as given on the command line with `-c max-message-size=2048`.
+ *
  * @param node the node to search for the context.
- * @returns the max message size.
+ * @returns the max message size, 1024 when the context is not set.
+ * @throws Error if max-message-size is not a positive integer.
  */
 export function getMaxMessageSize(node: Node): number {
-  return node.tryGetContext("max-message-size") as number;
+  const value: unknown = node.tryGetContext("max-message-size");
+
+  if (value === undefined) {
+    return DEFAULT_MAX_MESSAGE_SIZE;
+  }
+  if (typeof value === "number" && Number.isInteger(value) && value > 0) {
+    return value;
+  }
+  if (typeof value === "string" && /^\d+$/.test(value) && Number(value) > 0) {
+    return Number(value);
+  }
+  throw new Error(
+    `Invalid max-message-size: ${String(value)}. It must be a positive integer.`,
+  );
 }
 
 /**

@@ -174,6 +174,44 @@ test("the Connections stream retries a failing record at most 2 times", () => {
   });
 });
 
+/**
+ * Asserts that both request models, Message and Process, limit the message
+ * to the given length.
+ *
+ * @param template the synthesized template.
+ * @param maxLength the expected maximum length of the message.
+ */
+function assertMessageMaxLength(template: Template, maxLength: number): void {
+  template.resourceCountIs("AWS::ApiGateway::Model", 2);
+  template.allResourcesProperties("AWS::ApiGateway::Model", {
+    Schema: Match.objectLike({
+      properties: Match.objectLike({
+        message: Match.objectLike({ maxLength }),
+      }),
+    }),
+  });
+}
+
+test("an unset max-message-size limits messages to 1024", () => {
+  const template = synthTemplate({ "max-message-size": undefined });
+
+  assertMessageMaxLength(template, 1024);
+});
+
+test("a max-message-size of digits is read as a number", () => {
+  const template = synthTemplate({ "max-message-size": "2048" });
+
+  assertMessageMaxLength(template, 2048);
+});
+
+for (const invalid of ["abc", 0, -5]) {
+  test(`a max-message-size of ${JSON.stringify(invalid)} fails the synth`, () => {
+    assert.throws(() => synthTemplate({ "max-message-size": invalid }), {
+      message: `Invalid max-message-size: ${invalid}. It must be a positive integer.`,
+    });
+  });
+}
+
 // The committed template snapshot, relative to the project root.
 const SNAPSHOT_FILE = path.join(ROOT_DIR, "test", "__snapshots__", "stack.template.json");
 
