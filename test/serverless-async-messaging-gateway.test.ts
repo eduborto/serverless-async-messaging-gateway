@@ -30,9 +30,9 @@ const FEATURE_FLAGS = readJson("cdk.json").context as Record<string, unknown>;
 /**
  * Synthesizes the stack in a fresh app, without Lambda bundling.
  *
- * The context is the cdk.json feature flags plus the app settings of
- * cdk.context.json. Bundling is skipped, so no esbuild, Docker or AWS
- * credentials are needed.
+ * The context is the cdk.json feature flags plus max-message-size and
+ * api-log-level, which this helper sets. Bundling is skipped, so no esbuild,
+ * Docker or AWS credentials are needed.
  *
  * @param contextOverrides context values that replace or add to the defaults.
  * @returns the template of the synthesized stack.
