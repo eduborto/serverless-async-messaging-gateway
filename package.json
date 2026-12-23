@@ -1,9 +1,6 @@
 {
   "name": "serverless-async-messaging-gateway",
   "version": "0.1.0",
-  "bin": {
-    "serverless-async-messaging-gateway": "bin/serverless-async-messaging-gateway.js"
-  },
   "scripts": {
     "build": "tsc",
     "watch": "tsc -w",
