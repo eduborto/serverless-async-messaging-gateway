@@ -25,7 +25,7 @@ export interface AuthenticationProps {
  * Creates the authentication component.
  */
 export class Authentication extends Construct {
-  // The Congnito User Pool to authenticate the users.
+  // The Cognito User Pool to authenticate the users.
   public readonly userPool: cognito.IUserPool;
 
   // The Lambda authorizer to validate the temp token from the query string
@@ -170,7 +170,7 @@ export class Authentication extends Construct {
    * @returns reference to the REST API.
    *
    * @remarks
-   * The API Gatewat REST API is created with the following resources
+   * The API Gateway REST API is created with the following resources
    * - /tokens: a GET endpoint to request the temporary token.
    */
   private createGetTokenApi(
@@ -286,7 +286,7 @@ export class Authentication extends Construct {
    * @param service the name of the service to validate the issuer and audience of the encrypted token.
    * @param tokensTable the DynamoDB table that stores the token.
    * @param kms the key to decrypt the token.
-   * @returns the referenve to the Lambda function.
+   * @returns the reference to the Lambda function.
    */
   private createTokenAuthorizerLambda(
     service: string,

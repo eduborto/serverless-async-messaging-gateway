@@ -65,8 +65,8 @@ export function getMaxMessageSize(node: Node): number {
  *
  * The log level can be:
  * - ERROR: error only
- * - INFO: inforation and error
- * - FULL: inforation, error, and data details
+ * - INFO: information and error
+ * - FULL: information, error, and data details
  *
  * @param node the node to search for the context.
  * @returns the object snippet with the configuration to apply to the API Gateway stage.

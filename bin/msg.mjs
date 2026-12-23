@@ -65,7 +65,7 @@ async function getStackOutputs() {
 
 /*** random password generation ***/
 /**
- * sets of charachters
+ * sets of characters
  */
 var upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var lower = "abcdefghijklmnopqrstuvwxyz";

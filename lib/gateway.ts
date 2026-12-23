@@ -329,7 +329,7 @@ export class Gateway extends Construct {
    * @param messagesQueue the Messages SQS queue.
    * @param messagesTable the Messages DynamoDB table.
    * @param connectionsTable the Connections DynamoDB table.
-   * @param apiId the websocket API.
+   * @param messagesWebsocket the websocket API.
    * @param apiStage the websocket API stage.
    * @returns the Step Functions reference.
    */
@@ -362,7 +362,7 @@ export class Gateway extends Construct {
       sendMessageSfnRole,
       {
         id: "AwsSolutions-IAM5[Resource::arn:<AWS::Partition>:execute-api:<AWS::Region>:<AWS::AccountId>:<GatewayWebsocket5BBE42B0>/prod/POST/@connections/*]",
-        reason: "The connecion ID is dynamic created during execution.",
+        reason: "The connection ID is created dynamically during execution.",
       },
       {
         id: "AwsSolutions-IAM5[Resource::*]",
@@ -528,7 +528,7 @@ export class Gateway extends Construct {
    * - message {string}: the message to send.
    *
    * @param apiGatewayAccount the API Gateway account.
-   * @param messageSfn the Step Function to send the message.
+   * @param messagesQueue the Messages SQS queue to send the message to.
    * @returns the reference to the REST API.
    */
   private createMessageApi(
