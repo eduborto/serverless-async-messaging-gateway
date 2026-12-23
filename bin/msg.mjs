@@ -101,13 +101,14 @@ function generate(length, set) {
 }
 
 /**
- * shuffle an array randomly
+ * shuffle an array randomly: each step moves a uniformly chosen remaining
+ * element to the result
  */
 function shuffle(arr) {
   var result = [];
 
   while (arr.length) {
-    result = result.concat(arr.splice(rand[arr.length - 1]));
+    result.push(...arr.splice(rand(arr.length - 1), 1));
   }
 
   return result;
@@ -376,4 +377,4 @@ program
     console.warn(`Message sent with statusCode ${response.statusCode}.`);
   });
 
-program.parse();
+await program.parseAsync();

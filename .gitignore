@@ -3,6 +3,9 @@
 *.d.ts
 node_modules
 
+# Stack outputs cached by bin/msg.mjs --cache
+.msg.cache
+
 # CDK asset staging directory
 .cdk.staging
 cdk.out
