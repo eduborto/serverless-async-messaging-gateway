@@ -182,14 +182,6 @@ export class Application extends Construct {
         {
           statusCode: "202",
         },
-        {
-          statusCode: "500",
-          selectionPattern: ".*Error sending message.*",
-        },
-        {
-          statusCode: "400",
-          selectionPattern: ".*Missing required parameters.*",
-        },
       ],
       passthroughBehavior: apigateway.PassthroughBehavior.NEVER,
     });
@@ -201,12 +193,6 @@ export class Application extends Construct {
       methodResponses: [
         {
           statusCode: "202",
-        },
-        {
-          statusCode: "500",
-        },
-        {
-          statusCode: "400",
         },
       ],
       requestValidatorOptions: {
