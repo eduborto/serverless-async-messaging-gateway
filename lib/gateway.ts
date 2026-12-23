@@ -15,7 +15,7 @@ import * as nodejs from "aws-cdk-lib/aws-lambda-nodejs";
 import * as pipes from "aws-cdk-lib/aws-pipes";
 import * as sfn from "aws-cdk-lib/aws-stepfunctions";
 import * as sqs from "aws-cdk-lib/aws-sqs";
-import { Construct } from "constructs";
+import { Construct, IConstruct } from "constructs";
 
 import * as utils from "./utils";
 
@@ -36,6 +36,9 @@ export class Gateway extends Construct {
   // The send message API
   private readonly messageApi: apigateway.IRestApi;
 
+  // The API Gateway account setting with the CloudWatch Logs role
+  private readonly apiGatewayAccount: apigateway.CfnAccount;
+
   /**
    * Constructs the gateway.
    */
@@ -49,6 +52,7 @@ export class Gateway extends Construct {
     const messagesQueue = this.createMessagesQueue();
 
     const apiGatewayAccount = this.createApiGatewayAccount();
+    this.apiGatewayAccount = apiGatewayAccount;
 
     const { messagesWebsocket, stage } = this.createMessagesWebsocket(
       apiGatewayAccount,
@@ -660,6 +664,18 @@ export class Gateway extends Construct {
     });
 
     return messageApi;
+  }
+
+  /**
+   * Makes the given constructs depend on the API Gateway account setting, so
+   * the CloudWatch Logs role is set before an API stage that logs is created.
+   *
+   * @param constructs the constructs, such as REST API stages, to create after the account setting.
+   */
+  public addAccountDependency(...constructs: IConstruct[]): void {
+    for (const construct of constructs) {
+      construct.node.addDependency(this.apiGatewayAccount);
+    }
   }
 
   /**

@@ -31,6 +31,9 @@ export class Authentication extends Construct {
   // The Lambda authorizer to validate the temp token from the query string
   public readonly tokenAuthorizerFn: lambda.IFunction;
 
+  // The REST API to request the temporary token
+  public readonly getTokenApi: apigateway.RestApi;
+
   /**
    * Constructs the authentication component.
    */
@@ -50,6 +53,7 @@ export class Authentication extends Construct {
       kms,
       this.userPool,
     );
+    this.getTokenApi = api;
 
     this.tokenAuthorizerFn = this.createTokenAuthorizerLambda(
       props.service,

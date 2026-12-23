@@ -29,6 +29,9 @@ export class Application extends Construct {
   // The Lambda function to simulate an application.
   public readonly lambdaFn: lambda.IFunction;
 
+  // The REST API of the sample application
+  public readonly processApi: apigateway.RestApi;
+
   /**
    * Constructs the sample application
    */
@@ -37,6 +40,7 @@ export class Application extends Construct {
 
     this.lambdaFn = this.createApp(props.messageUrl);
     const restApi = this.createRestApi(this.lambdaFn, props.userPool);
+    this.processApi = restApi;
 
     new cdk.CfnOutput(this, "ApiUrl", {
       value: restApi.urlForPath("/" + PROCESS_PATH),

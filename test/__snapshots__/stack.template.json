@@ -384,7 +384,10 @@
           "Ref": "AuthenticationGetTokenEBDFA4ED"
         },
         "StageName": "prod"
-      }
+      },
+      "DependsOn": [
+        "GatewayAccount6D7AA49C"
+      ]
     },
     "AuthenticationGetTokentokens62D685E8": {
       "Type": "AWS::ApiGateway::Resource",
@@ -2144,7 +2147,10 @@
           "Ref": "SampleAppProcess108EED04"
         },
         "StageName": "prod"
-      }
+      },
+      "DependsOn": [
+        "GatewayAccount6D7AA49C"
+      ]
     },
     "SampleAppProcessprocessCF5F6C15": {
       "Type": "AWS::ApiGateway::Resource",
