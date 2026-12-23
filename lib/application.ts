@@ -126,9 +126,11 @@ export class Application extends Construct {
    * - /process: a POST endpoint to send the message. The message is processed asynchronously, so the client doesn't need to wait for the return.
    *
    * The payload needs to have the following properties:
-   * - userId {string}: the user ID from the Cognito User Pool.
    * - message {string}: the message to send.
    * - wait {number}: the number of seconds to wait before sending the message.
+   *
+   * The recipient is the caller: the integration passes the sub claim of the
+   * caller's ID token to the Lambda function. A userId in the body is ignored.
    */
   private createRestApi(
     appFn: lambda.IFunction,
@@ -173,7 +175,7 @@ export class Application extends Construct {
             type: apigateway.JsonSchemaType.NUMBER,
           },
         },
-        required: ["userId", "message", "wait"],
+        required: ["message", "wait"],
         additionalProperties: false,
       },
     });
@@ -184,8 +186,9 @@ export class Application extends Construct {
     const lambdaIntegration = new apigateway.LambdaIntegration(appFn, {
       proxy: false,
       requestTemplates: {
+        // The recipient is the caller, from the sub claim of the ID token.
         "application/json":
-          '{"body": "$util.escapeJavaScript($input.json(\'$\'))"}',
+          '{"body": "$util.escapeJavaScript($input.json(\'$\'))", "userId": "$util.escapeJavaScript($context.authorizer.claims.sub)"}',
       },
       requestParameters: {
         "integration.request.header.X-Amz-Invocation-Type": "'Event'",

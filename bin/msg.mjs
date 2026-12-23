@@ -367,7 +367,6 @@ program
       req.write(
         JSON.stringify({
           wait: options.wait,
-          userId: userId,
           message: args.join(" "),
         }),
       );
