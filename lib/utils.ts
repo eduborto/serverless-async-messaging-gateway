@@ -102,11 +102,11 @@ const POWERTOOLS_LAYERS = new Map<cdk.Stack, lambda.ILayerVersion>();
 /**
  * Acknowledges cdk-nag rule findings on a construct.
  *
- * This writes directly to the metadata key read by cdk-nag v3 instead of
- * calling `Validations.of().acknowledge()`, because the latter rejects rule
- * IDs containing more than one '::' delimiter, which happens on granular
- * findings that embed ARNs (e.g.
+ * This is a workaround: `Validations.of().acknowledge()` rejects rule IDs
+ * that contain more than one '::' delimiter, which granular findings that
+ * embed ARNs have (e.g.
  * "AwsSolutions-IAM4[Policy::arn:<AWS::Partition>:iam::aws:policy/...]").
+ * So this writes directly to the metadata key that cdk-nag v3 reads.
  *
  * @param construct the construct whose subtree the acknowledgment applies to.
  * @param rules the rule findings to acknowledge.
