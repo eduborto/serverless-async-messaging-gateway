@@ -136,6 +136,19 @@ test("the Messages queue runs in FIFO high throughput mode", () => {
   assert.equal(deadLetterQueue.Properties.FifoThroughputLimit, undefined);
 });
 
+test("the Messages queue keeps its logical id and has no fixed name", () => {
+  const template = synthTemplate();
+
+  // A new logical id or a fixed QueueName makes CloudFormation replace the
+  // queue and lose the messages in it, so the in-place update to high
+  // throughput mode needs both to stay as they are.
+  const resources = template.toJSON().Resources as Record<string, Record<string, any>>;
+  const messagesQueue = resources.GatewayMessagesQueueC8378754;
+  assert.ok(messagesQueue, "the Messages queue logical id changed");
+  assert.equal(messagesQueue.Type, "AWS::SQS::Queue");
+  assert.equal(messagesQueue.Properties.QueueName, undefined);
+});
+
 test("the APIs keep their authorizers", () => {
   const template = synthTemplate();
 
