@@ -98,6 +98,17 @@ requeued.
 
   `message` {string}: the message to send.
 
+- The _Messages_ queue uses SQS FIFO high throughput mode. The default FIFO
+  mode allows 300 API calls per second for the whole queue (one message per call
+  on the _Message_ API, up to 10 messages per batched replay call at step 11).
+  In high throughput mode, the same per-call limit applies to each message
+  group, one user in this sample, and a higher queue-wide limit still applies;
+  the messages of a user are delivered one at a time anyway (steps 4 to 8). The
+  setting lifts only the queue intake: the delivery rate downstream (the pipe,
+  the Step Functions and the `@connections` posts) was not measured. For the
+  queue-wide limit in high throughput mode, see the
+  [Amazon SQS message quotas](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html).
+
 ## Authentication component
 
 ![authentication component architecture](img/authentication.jpg)
