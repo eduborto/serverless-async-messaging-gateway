@@ -115,6 +115,27 @@ test("both queues enforce SSL", () => {
   });
 });
 
+test("the Messages queue runs in FIFO high throughput mode", () => {
+  const template = synthTemplate();
+
+  const queues = Object.values(template.findResources("AWS::SQS::Queue"));
+  assert.equal(queues.length, 2);
+
+  // The Messages queue is the one with a redrive policy to the dead-letter queue.
+  const messagesQueue = queues.find((queue) => queue.Properties.RedrivePolicy !== undefined);
+  const deadLetterQueue = queues.find((queue) => queue.Properties.RedrivePolicy === undefined);
+  assert.ok(messagesQueue, "the Messages queue is missing");
+  assert.ok(deadLetterQueue, "the dead-letter queue is missing");
+
+  assert.equal(messagesQueue.Properties.FifoQueue, true);
+  assert.equal(messagesQueue.Properties.DeduplicationScope, "messageGroup");
+  assert.equal(messagesQueue.Properties.FifoThroughputLimit, "perMessageGroupId");
+
+  assert.equal(deadLetterQueue.Properties.FifoQueue, true);
+  assert.equal(deadLetterQueue.Properties.DeduplicationScope, undefined);
+  assert.equal(deadLetterQueue.Properties.FifoThroughputLimit, undefined);
+});
+
 test("the APIs keep their authorizers", () => {
   const template = synthTemplate();
 

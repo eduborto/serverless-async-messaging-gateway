@@ -147,6 +147,13 @@ export class Gateway extends Construct {
    *
    * In each try, a new Message Deduplication ID is created so it can retry to send the message as soon as the client is connected.
    *
+   * The Messages queue runs in FIFO high throughput mode. The default FIFO mode
+   * allows 300 API calls per second for the whole queue (one message per call on
+   * the Message API, up to 10 per batched replay call). In high throughput mode
+   * the same per-call limit applies to each message group (one user), and a
+   * higher queue-wide limit still applies. The order of each user's messages is
+   * unchanged. The dead-letter queue stays in the default FIFO mode.
+   *
    * @returns the SQS FIFO queue reference.
    */
   private createMessagesQueue(): sqs.IQueue {
@@ -158,6 +165,8 @@ export class Gateway extends Construct {
 
     const messagesQueue = new sqs.Queue(this, "MessagesQueue", {
       fifo: true,
+      deduplicationScope: sqs.DeduplicationScope.MESSAGE_GROUP,
+      fifoThroughputLimit: sqs.FifoThroughputLimit.PER_MESSAGE_GROUP_ID,
       enforceSSL: true,
       deadLetterQueue: {
         maxReceiveCount: 3,

@@ -780,7 +780,9 @@
     "GatewayMessagesQueueC8378754": {
       "Type": "AWS::SQS::Queue",
       "Properties": {
+        "DeduplicationScope": "messageGroup",
         "FifoQueue": true,
+        "FifoThroughputLimit": "perMessageGroupId",
         "RedrivePolicy": {
           "deadLetterTargetArn": {
             "Fn::GetAtt": [
