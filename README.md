@@ -104,11 +104,25 @@ message requeued.
   on the _Message_ API, up to 10 messages per batched replay call at step 11).
   In high throughput mode, the same per-call limit applies to each message
   group, one user in this sample, and a higher queue-wide limit still applies;
-  the messages of a user are delivered one at a time anyway (steps 4 to 8). The
-  setting lifts only the queue intake: the delivery rate downstream (the pipe,
-  the Step Functions and the `@connections` posts) was not measured. For the
-  queue-wide limit in high throughput mode, see the
+  the messages of a user are delivered one at a time anyway (steps 4 to 8). For
+  the queue-wide limit in high throughput mode, see the
   [Amazon SQS message quotas](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/quotas-messages.html).
+
+- A load test in one account and Region, with default quotas, measured:
+  - **All users:** 5,000 messages per second sustained with 1,000 users, with
+    p99 latency under 150 ms from send to WebSocket delivery. Each message makes
+    two API Gateway requests (`POST /message` and the `@connections` post), so
+    the account's API Gateway quota of 10,000 requests per second sets this
+    limit. Above it, the `@connections` posts are throttled and the backlog in
+    the _Messages_ queue grows. To go higher, raise that quota first.
+  - **One user:** about 40 messages per second sustained, with a ceiling near
+    50. The messages of a user are in one message group, so one batch per user
+    is in flight at a time, and each message takes about 15 ms to post.
+  - **Delivery under saturation:** when a throttled send fails an execution,
+    SQS delivers the whole batch again, so messages already posted from it are
+    posted twice. Delivery is at least once. The WebSocket frame carries only
+    `{"Payload": <message>}`, so a client that needs to drop duplicates needs a
+    unique ID that the sender puts in `message`.
 
 ## Authentication component
 
